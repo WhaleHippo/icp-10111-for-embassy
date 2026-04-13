@@ -1,52 +1,113 @@
 # icp-10111-for-embassy
 
-ICP-10111 기압/온도 센서를 위한 Embassy 스타일 비동기 Rust 드라이버입니다.
+An async Rust driver for the TDK/InvenSense ICP-10111 barometric pressure and temperature sensor, designed for Embassy-style embedded projects.
 
-핵심 목표는 다음과 같습니다.
+## Design goals
 
-- 라이브러리 코어는 `embedded-hal-async` 기반의 최소 의존성 유지
-- 보드/HAL 의존성은 루트 crate가 아니라 `examples/` 아래의 별도 example crate로 분리
-- Embassy upstream 저장소의 `examples/<board>/Cargo.toml`, `examples/<board>/src/bin/*.rs` 구조를 참조
-- 기존 `~/Desktop/HAL_Drivers_for_Embassy` 및 `~/Desktop/HAL_Drivers_for_freeRTOS` 구현을 참조
-- 문서 중심으로 개발 명세와 제약사항을 함께 관리
+- Keep the core driver lightweight and reusable.
+- Build the driver against `embedded-hal-async` traits instead of binding it directly to a specific HAL.
+- Keep board- and MCU-specific code out of the root library crate.
+- Follow the general structure used by the upstream Embassy repository, where runnable board examples live in dedicated example crates.
 
-## 현재 구조
+## Repository layout
 
-- 루트 crate: 순수 드라이버 라이브러리
-- `examples/stm32f401re`: STM32F401RE용 example crate
-- `examples/nrf5340`: nRF5340 application core용 example crate
+- `src/`: reusable driver library
+- `examples/stm32f401re/`: STM32F401RE example crate
+- `examples/nrf5340/`: nRF5340 application core example crate
+- `docs/`: specification and implementation notes
 
-즉, 더 이상 `src/bin`은 사용하지 않습니다.
+This repository no longer uses `src/bin` for board examples.
 
-## 루트 빌드
+## Installation
+
+You can consume this crate from another project in two common ways.
+
+### 1. Local path dependency
+
+Use this while developing locally side-by-side with your application:
+
+```toml
+[dependencies]
+icp-10111-for-embassy = { path = "/absolute/path/to/icp-10111-for-embassy" }
+```
+
+Example:
+
+```toml
+[dependencies]
+icp-10111-for-embassy = { path = "../icp-10111-for-embassy" }
+```
+
+### 2. Git dependency
+
+Use this when pulling the crate directly from GitHub:
+
+```toml
+[dependencies]
+icp-10111-for-embassy = { git = "https://github.com/WhaleHippo/icp-10111-for-embassy" }
+```
+
+If you want to pin a specific revision:
+
+```toml
+[dependencies]
+icp-10111-for-embassy = { git = "https://github.com/WhaleHippo/icp-10111-for-embassy", rev = "c281cfd" }
+```
+
+## Basic usage
+
+The root crate is a pure driver library. The driver is generic over:
+
+- `embedded_hal_async::i2c::I2c`
+- `embedded_hal_async::delay::DelayNs`
+
+Typical flow:
+
+1. Create your board-specific async I2C peripheral.
+2. Create a delay provider.
+3. Construct `Icp10111`.
+4. Call `initialize()`.
+5. Read compensated measurements with `read_measurement()`.
+
+## Root crate checks
 
 ```bash
 cargo test
 cargo check
 ```
 
-## Example 빌드
+## Example crate builds
 
-STM32F401RE example:
+### STM32F401RE example
 
 ```bash
 rustup target add thumbv7em-none-eabihf
 cargo check   --manifest-path examples/stm32f401re/Cargo.toml   --target thumbv7em-none-eabihf   --bin icp10111
 ```
 
-nRF5340 example:
+### nRF5340 example
 
 ```bash
 rustup target add thumbv8m.main-none-eabihf
 cargo check   --manifest-path examples/nrf5340/Cargo.toml   --target thumbv8m.main-none-eabihf   --bin icp10111
 ```
 
-## 문서
+## Sensor facts used by the driver
+
+- I2C address: `0x63`
+- Soft reset command: `0x805D`
+- Read ID command: `0xEFC8`
+- OTP setup sequence: `C5 95 00 66 9C`
+- OTP read command: `C7 F7`
+- CRC-8 polynomial: `0x31`
+- CRC-8 init value: `0xFF`
+
+## Documentation
 
 - `docs/specification.md`
 - `docs/plans/2026-04-13-implementation-plan.md`
 
-## 참고한 자료
+## References
 
 - `~/Desktop/DATASHEET/ICP-10111.pdf`
 - `~/Desktop/HAL_Drivers_for_Embassy`
