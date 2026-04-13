@@ -58,37 +58,39 @@
 **Step 2:** `embassy_time::Delay`로 센서 딜레이를 연결한다.
 **Step 3:** initialize + periodic measurement 루프를 만든다.
 
-### Task 5: STM32 상태 명시
+### Task 5: STM32 예제 추가
 
-**Objective:** STM32F402 지원 불가 여부를 명시하고 다음 액션을 분명히 한다.
+**Objective:** STM32F401RE 대상 example binary를 만든다.
 
 **Files:**
 - Create: `src/bin/stm32_icp10111_example.rs`
+- Modify: `Cargo.toml`
 - Modify: `docs/specification.md`
 
-**Step 1:** 로컬 Embassy feature 목록을 점검한다.
-**Step 2:** `stm32f402*` feature 부재를 문서에 기록한다.
-**Step 3:** compile error로 잘못된 타깃 사용을 즉시 알리게 한다.
+**Step 1:** `embassy-stm32/stm32f401re` feature를 추가한다.
+**Step 2:** `I2C1 + PB8/PB9 + DMA1_CH6/DMA1_CH0` 초기화를 추가한다.
+**Step 3:** initialize + periodic measurement 루프를 만든다.
 
 ### Task 6: 검증
 
-**Objective:** 호스트 테스트와 nRF 빌드를 확인한다.
+**Objective:** 호스트 테스트와 STM32/nRF 빌드를 확인한다.
 
 **Files:**
 - Verify only
 
 **Step 1:** `cargo test`
 **Step 2:** `cargo check`
-**Step 3:** `cargo check --target thumbv8m.main-none-eabihf --features nrf --bin nrf_icp10111_example`
+**Step 3:** `cargo check --target thumbv7em-none-eabihf --features stm32 --bin stm32_icp10111_example`
+**Step 4:** `cargo check --target thumbv8m.main-none-eabihf --features nrf --bin nrf_icp10111_example`
 
 ### Task 7: Git 정리
 
-**Objective:** 변경사항을 커밋하고 push 준비 상태를 만든다.
+**Objective:** 변경사항을 커밋하고 push한다.
 
 **Files:**
 - Verify only
 
 **Step 1:** `git status`
 **Step 2:** `git add .`
-**Step 3:** `git commit -m "feat: add icp-10111 embassy driver crate"`
-**Step 4:** GitHub 원격/인증 확인 후 push
+**Step 3:** `git commit -m "feat: finalize stm32f401re and publish repo"`
+**Step 4:** GitHub public 원격 생성 후 push

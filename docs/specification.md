@@ -55,16 +55,11 @@ STM32/nRF는 feature와 예제 바이너리에서만 분기한다.
 
 ### STM32
 
-사용자가 요청한 `STM32F402`는 현재 로컬에서 확인한 `embassy-stm32 0.6.0` / `stm32-metapac 21.0.0`의
-feature 목록에 존재하지 않았다. 따라서 실제 Embassy 예제를 바로 고정할 수 없으며,
-정확한 부품명 확인이 필요하다.
-
-확인 결과:
-
-- `embassy-stm32-0.6.0/Cargo.toml`에 `stm32f402*` feature 없음
-- `stm32-metapac-21.0.0/Cargo.toml`에도 `stm32f402*` feature 없음
-
-따라서 현재 `src/bin/stm32_icp10111_example.rs`는 명시적 compile error로 보류 상태를 표시한다.
+- 타깃: STM32F401RE
+- Embassy feature: `embassy-stm32/stm32f401re`
+- 예제 바이너리: `src/bin/stm32_icp10111_example.rs`
+- 가정한 배선: `I2C1`, `SCL=PB8`, `SDA=PB9`, `DMA TX=DMA1_CH6`, `DMA RX=DMA1_CH0`, 상태 LED=`PA5`
+- 참조 소스: `~/Desktop/HAL_Drivers_for_Embassy/src/board_stm32f401re.rs`
 
 ## 6. Cargo 제약 메모
 
@@ -73,9 +68,11 @@ Cargo의 일반 `src/bin` 바이너리는 보통 `dependencies`를 사용해야 
 그래서 예제 실행에 필요한 HAL/Embassy 크레이트는 optional `dependencies` + feature로 두고,
 테스트용 라이브러리만 `dev-dependencies`에 배치했다.
 
-## 7. 검증 계획
+## 7. 검증 계획 및 결과
+
+실행/확인 완료:
 
 - `cargo test`
 - `cargo check`
+- `cargo check --target thumbv7em-none-eabihf --features stm32 --bin stm32_icp10111_example`
 - `cargo check --target thumbv8m.main-none-eabihf --features nrf --bin nrf_icp10111_example`
-- STM32는 정확한 칩 확인 후 별도 검증 추가

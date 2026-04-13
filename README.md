@@ -13,12 +13,12 @@ ICP-10111 기압/온도 센서를 위한 Embassy 스타일 비동기 Rust 드라
 
 - 공용 라이브러리 드라이버 구현 완료
 - nRF5340(app core) 예제 바이너리 추가
-- STM32 쪽은 사용자 요구사항의 `STM32F402`가 Embassy 0.6.0에서 직접 지원되지 않아 보류
+- STM32F401RE 예제 바이너리 추가
 
 ## Feature
 
-- `nrf`: nRF5340 app core 예제 바이너리 활성화
-- `stm32`: STM32 예제 자리만 마련됨. 정확한 지원 칩 확인 필요
+- `stm32`: STM32F401RE 예제 활성화
+- `nrf`: nRF5340 app core 예제 활성화
 
 ## 빌드 예시
 
@@ -27,6 +27,13 @@ ICP-10111 기압/온도 센서를 위한 Embassy 스타일 비동기 Rust 드라
 ```bash
 cargo test
 cargo check
+```
+
+STM32F401RE example:
+
+```bash
+rustup target add thumbv7em-none-eabihf
+cargo check --target thumbv7em-none-eabihf --features stm32 --bin stm32_icp10111_example
 ```
 
 nRF5340 example:

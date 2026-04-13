@@ -23,6 +23,12 @@ stm32 = [
   "defmt",
   "dep:defmt-rtt",
   "dep:panic-probe",
+  "embassy-stm32/defmt",
+  "embassy-stm32/stm32f401re",
+  "embassy-stm32/unstable-pac",
+  "embassy-stm32/memory-x",
+  "embassy-stm32/time-driver-tim4",
+  "embassy-stm32/exti",
 ]
 nrf = [
   "dep:embassy-nrf",
